@@ -1,8 +1,4 @@
--- ============================================================================
--- RideWise Chat System: RLS Non-Recursive Fix
--- ============================================================================
-
--- 1. Redo chat_participants policies to avoid recursion
+-- 1
 drop policy if exists "Participants can view other participants in same room" on public.chat_participants;
 drop policy if exists "Users can see their own participation" on public.chat_participants;
 drop policy if exists "Users can see others in their rooms" on public.chat_participants;
@@ -27,7 +23,7 @@ create policy "Users can view other participants in their rooms"
     )
   );
 
--- 2. Redo chat_rooms policies
+-- 2
 drop policy if exists "Participants can view their rooms" on public.chat_rooms;
 create policy "Participants can view their rooms"
   on public.chat_rooms for select
@@ -40,7 +36,7 @@ create policy "Participants can view their rooms"
     )
   );
 
--- 3. Redo messages policies
+-- 3
 drop policy if exists "Users can view messages in their rooms" on public.messages;
 create policy "Users can view messages in their rooms"
   on public.messages for select
@@ -66,6 +62,6 @@ create policy "Users can send messages to their rooms"
     )
   );
 
--- 4. Enable Realtime for all columns on relevant tables
+-- 4
 alter table public.messages replica identity full;
 alter table public.chat_rooms replica identity full;

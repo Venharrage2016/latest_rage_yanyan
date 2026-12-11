@@ -1,6 +1,3 @@
--- ----------------------------------------------------------------------------
--- Chat Storage Bucket & Policies
--- ----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('chat-attachments', 'chat-attachments', true, 5242880) -- 5MB limit, public for simplicity in viewing
 on conflict (id) do nothing;

@@ -1,8 +1,4 @@
--- ============================================================================
--- RideWise Chat System: RLS Update Policy & Realtime Improvements
--- ============================================================================
-
--- 1. Add missing UPDATE policy for messages (needed for markAsRead)
+-- 1
 drop policy if exists "Users can update is_read in their rooms" on public.messages;
 create policy "Users can update is_read in their rooms"
   on public.messages for update
@@ -22,10 +18,10 @@ create policy "Users can update is_read in their rooms"
     )
   );
 
--- 2. Ensure Realtime is fully enabled for the messages table
+-- 2
 -- This allows the client to receive the full record on UPDATE events
 alter table public.messages replica identity full;
 
--- 3. Ensure the room discovery works even if cache is stale
+-- 3
 grant select on public.chat_participants to authenticated;
 grant select on public.chat_rooms to authenticated;

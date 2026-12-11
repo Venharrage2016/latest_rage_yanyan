@@ -1,9 +1,4 @@
-
--- ============================================================================
--- RideWise Chat System Expansion: Realtime Participants & Presence
--- ============================================================================
-
--- 1. Enable Realtime for chat_participants
+-- 1
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -19,14 +14,14 @@ BEGIN
 END;
 $$;
 
--- 2. Set replica identity to FULL
+-- 2
 ALTER TABLE public.chat_participants REPLICA IDENTITY FULL;
 
--- 3. Add last_seen_at column to profiles
+-- 3
 ALTER TABLE public.profiles
 ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
 
--- 4. Create Presence Heartbeat RPC
+-- 4
 CREATE OR REPLACE FUNCTION public.update_user_presence()
 RETURNS VOID
 LANGUAGE plpgsql
@@ -44,11 +39,11 @@ BEGIN
 END;
 $$;
 
--- 5. Grant permission to authenticated users
+-- 5
 GRANT EXECUTE ON FUNCTION public.update_user_presence()
 TO authenticated;
 
--- 6. Enable Realtime for profiles
+-- 6
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -63,7 +58,3 @@ BEGIN
   END IF;
 END;
 $$;
-
--- ============================================================================
--- END OF RIDEWISE MIGRATION
--- ============================================================================

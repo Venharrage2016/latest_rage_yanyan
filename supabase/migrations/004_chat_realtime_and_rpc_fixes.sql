@@ -1,12 +1,8 @@
--- ============================================================================
--- RideWise Chat System Fixes: Realtime & RPC Robustness
--- ============================================================================
-
--- 1. Ensure Full Replication for Realtime tables to support partial updates in Flutter
+-- 1
 alter table public.messages replica identity full;
 alter table public.chat_rooms replica identity full;
 
--- 2. Improve get_or_create_1on1_chat to be more robust
+-- 2
 create or replace function public.get_or_create_1on1_chat(other_user_id uuid)
 returns uuid
 language plpgsql
@@ -48,5 +44,5 @@ begin
 end;
 $$;
 
--- 3. Grant privileges (redundant but safe)
+-- 3
 grant execute on function public.get_or_create_1on1_chat(uuid) to authenticated;

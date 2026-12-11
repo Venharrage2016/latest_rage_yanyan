@@ -1,19 +1,6 @@
-
--- ============================================================================
--- RIDEWISE COMMUNITIES SYSTEM
--- Flutter + Supabase
--- Safe to rerun without dropping existing tables or data
--- ============================================================================
-
--- ============================================================================
--- 0. PRE-REQUISITES
--- ============================================================================
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
--- ============================================================================
--- 1. COMMUNITIES TABLE
--- ============================================================================
-
+-- 1
 CREATE TABLE IF NOT EXISTS public.communities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL UNIQUE,
@@ -32,11 +19,7 @@ ON public.communities(creator_id);
 CREATE INDEX IF NOT EXISTS communities_name_idx
 ON public.communities(name);
 
-
--- ============================================================================
--- 2. COMMUNITY MEMBERS TABLE
--- ============================================================================
-
+-- 2
 CREATE TABLE IF NOT EXISTS public.community_members (
     community_id UUID NOT NULL
         REFERENCES public.communities(id) ON DELETE CASCADE,
@@ -50,11 +33,7 @@ CREATE TABLE IF NOT EXISTS public.community_members (
 CREATE INDEX IF NOT EXISTS community_members_user_id_idx
 ON public.community_members(user_id);
 
-
--- ============================================================================
--- 3. UPDATED AT FUNCTION AND TRIGGER
--- ============================================================================
-
+-- 3
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -74,19 +53,11 @@ BEFORE UPDATE ON public.communities
 FOR EACH ROW
 EXECUTE FUNCTION public.set_updated_at();
 
-
--- ============================================================================
--- 4. ENABLE RLS
--- ============================================================================
-
+-- 4
 ALTER TABLE public.communities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_members ENABLE ROW LEVEL SECURITY;
 
-
--- ============================================================================
--- 5. COMMUNITIES POLICIES
--- ============================================================================
-
+-- 5
 DROP POLICY IF EXISTS "Anyone can view public and restricted communities"
 ON public.communities;
 
@@ -140,11 +111,7 @@ WITH CHECK (
     creator_id = (SELECT auth.uid())
 );
 
-
--- ============================================================================
--- 6. COMMUNITY MEMBERS POLICIES
--- ============================================================================
-
+-- 6
 DROP POLICY IF EXISTS "Members can view community membership"
 ON public.community_members;
 
@@ -176,12 +143,8 @@ USING (
     user_id = (SELECT auth.uid())
 );
 
-
--- ============================================================================
--- 7. CREATE COMMUNITY RPC
+-- 7
 -- Automatically adds creator as community member
--- ============================================================================
-
 CREATE OR REPLACE FUNCTION public.create_community(
     p_name TEXT,
     p_description TEXT,
@@ -249,11 +212,7 @@ GRANT EXECUTE ON FUNCTION public.create_community(
     TEXT, TEXT, TEXT, BOOLEAN, TEXT[]
 ) TO authenticated;
 
-
--- ============================================================================
--- 8. POSTS TABLE
--- ============================================================================
-
+-- 8
 CREATE TABLE IF NOT EXISTS public.posts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     community_id UUID REFERENCES public.communities(id) ON DELETE CASCADE,
@@ -275,11 +234,7 @@ ON public.posts(community_id);
 CREATE INDEX IF NOT EXISTS posts_author_id_idx
 ON public.posts(author_id);
 
-
--- ============================================================================
--- 9. POST UPVOTES TABLE
--- ============================================================================
-
+-- 9
 CREATE TABLE IF NOT EXISTS public.post_upvotes (
     post_id UUID NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -287,11 +242,7 @@ CREATE TABLE IF NOT EXISTS public.post_upvotes (
     PRIMARY KEY (post_id, user_id)
 );
 
-
--- ============================================================================
--- 10. POST POLL VOTES TABLE
--- ============================================================================
-
+-- 10
 CREATE TABLE IF NOT EXISTS public.post_poll_votes (
     post_id UUID NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -347,11 +298,7 @@ USING (
     user_id = (SELECT auth.uid())
 );
 
-
--- ============================================================================
--- 11. COMMENTS TABLE
--- ============================================================================
-
+-- 11
 CREATE TABLE IF NOT EXISTS public.comments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     post_id UUID NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
@@ -368,11 +315,7 @@ ON public.comments(post_id);
 CREATE INDEX IF NOT EXISTS comments_parent_id_idx
 ON public.comments(parent_id);
 
-
--- ============================================================================
--- 12. HOME FEED RPC - FIXED
--- ============================================================================
-
+-- 12
 -- Remove the existing function to allow changing its return columns
 DROP FUNCTION IF EXISTS public.get_home_feed(INTEGER, INTEGER);
 
@@ -491,10 +434,7 @@ $$;
 GRANT EXECUTE ON FUNCTION public.get_home_feed(INT, INT)
 TO anon, authenticated;
 
--- ============================================================================
--- 13. TOGGLE POST UPVOTE RPC
--- ============================================================================
-
+-- 13
 CREATE OR REPLACE FUNCTION public.toggle_post_upvote(
     p_post_id UUID
 )
@@ -551,11 +491,7 @@ FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.toggle_post_upvote(UUID)
 TO authenticated;
 
-
--- ============================================================================
--- 14. CAST POLL VOTE RPC
--- ============================================================================
-
+-- 14
 CREATE OR REPLACE FUNCTION public.cast_poll_vote(
     p_post_id UUID,
     p_option_index INT
@@ -610,11 +546,7 @@ FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.cast_poll_vote(UUID, INT)
 TO authenticated;
 
-
--- ============================================================================
--- 15. STORAGE BUCKET
--- ============================================================================
-
+-- 15
 INSERT INTO storage.buckets (
     id,
     name,
@@ -648,11 +580,7 @@ WITH CHECK (
     bucket_id = 'community-attachments'
 );
 
-
--- ============================================================================
--- 16. POSTS RLS POLICIES
--- ============================================================================
-
+-- 16
 ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view posts"
@@ -729,11 +657,7 @@ USING (
     author_id = (SELECT auth.uid())
 );
 
-
--- ============================================================================
--- 17. COMMENTS RLS POLICIES
--- ============================================================================
-
+-- 17
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view comments"
@@ -792,11 +716,7 @@ USING (
     author_id = (SELECT auth.uid())
 );
 
-
--- ============================================================================
--- 18. GET POST COMMENTS RPC
--- ============================================================================
-
+-- 18
 DROP FUNCTION IF EXISTS public.get_post_comments(UUID);
 
 CREATE OR REPLACE FUNCTION public.get_post_comments(
@@ -847,11 +767,7 @@ FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_post_comments(UUID)
 TO anon, authenticated;
 
-
--- ============================================================================
--- 19. UPDATED AT TRIGGERS FOR POSTS AND COMMENTS
--- ============================================================================
-
+-- 19
 DROP TRIGGER IF EXISTS trg_posts_updated_at
 ON public.posts;
 
@@ -868,11 +784,7 @@ BEFORE UPDATE ON public.comments
 FOR EACH ROW
 EXECUTE FUNCTION public.set_updated_at();
 
-
--- ============================================================================
--- 20. REALTIME CONFIGURATION
--- ============================================================================
-
+-- 20
 DO $$
 DECLARE
     t TEXT;
@@ -904,20 +816,12 @@ BEGIN
 
 END $$;
 
-
--- ============================================================================
--- 21. FULL REPLICA IDENTITY
--- ============================================================================
-
+-- 21
 ALTER TABLE public.posts REPLICA IDENTITY FULL;
 ALTER TABLE public.comments REPLICA IDENTITY FULL;
 ALTER TABLE public.post_upvotes REPLICA IDENTITY FULL;
 
-
--- ============================================================================
--- 22. DATABASE PERMISSIONS
--- ============================================================================
-
+-- 22
 GRANT SELECT ON public.communities TO anon, authenticated;
 GRANT INSERT, UPDATE ON public.communities TO authenticated;
 
@@ -934,11 +838,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.post_poll_votes TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.comments TO authenticated;
 GRANT SELECT ON public.comments TO anon;
 
-
--- ============================================================================
--- 23. FINAL VERIFICATION
--- ============================================================================
-
+-- 23
 SELECT
     schemaname,
     tablename
@@ -952,16 +852,7 @@ AND tablename IN (
 )
 ORDER BY tablename;
 
--- ============================================================================
--- END OF RIDEWISE COMMUNITIES SYSTEM
--- ============================================================================
-
-
-
--- ============================================================================
--- 24. GET COMMUNITY POSTS RPC
--- ============================================================================
-
+-- 24
 DROP FUNCTION IF EXISTS public.get_community_posts(UUID, INTEGER, INTEGER);
 
 CREATE OR REPLACE FUNCTION public.get_community_posts(

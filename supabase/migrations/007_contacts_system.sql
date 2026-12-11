@@ -1,7 +1,3 @@
--- ============================================================================
--- RideWise Contacts System
--- ============================================================================
-
 create table if not exists public.contacts (
   user_id uuid references public.profiles(id) on delete cascade,
   contact_id uuid references public.profiles(id) on delete cascade,

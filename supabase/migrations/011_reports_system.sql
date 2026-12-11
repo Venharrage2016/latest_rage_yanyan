@@ -1,7 +1,3 @@
--- ============================================================================
--- Reports System
--- ============================================================================
-
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id uuid not null references public.profiles(id) on delete cascade,

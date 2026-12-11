@@ -1,13 +1,6 @@
--- ============================================================================
--- RideWise Initial Supabase Schema, Triggers, RPCs, RLS & Storage Policies
--- Run this in Supabase Dashboard -> SQL Editor
--- ============================================================================
-
 create extension if not exists pgcrypto;
 
--- ----------------------------------------------------------------------------
--- 1. Core Profiles Table (linked 1:1 with auth.users)
--- ----------------------------------------------------------------------------
+-- 1
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null,
@@ -32,9 +25,7 @@ create unique index if not exists profiles_email_lower_uidx
 create unique index if not exists profiles_mobile_number_uidx
   on public.profiles (mobile_number);
 
--- ----------------------------------------------------------------------------
--- 2. User Roles Table (enforces Aspirant exclusivity vs Cyclist + Fitter)
--- ----------------------------------------------------------------------------
+-- 2
 create table if not exists public.user_roles (
   user_id uuid not null references public.profiles(id) on delete cascade,
   role text not null check (role in ('aspirant', 'cyclist', 'fitter')),
@@ -72,9 +63,7 @@ create trigger trg_enforce_user_role_exclusivity
   for each row
   execute function public.enforce_user_role_exclusivity();
 
--- ----------------------------------------------------------------------------
--- 3. Role-Specific Sub-Profile Tables
--- ----------------------------------------------------------------------------
+-- 3
 create table if not exists public.aspirant_profiles (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -99,9 +88,7 @@ create table if not exists public.bicycle_fitter_profiles (
   updated_at timestamptz not null default now()
 );
 
--- ----------------------------------------------------------------------------
--- 4. Fitter Professional Documents Metadata
--- ----------------------------------------------------------------------------
+-- 4
 create table if not exists public.professional_documents (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -117,9 +104,7 @@ create table if not exists public.professional_documents (
 create index if not exists professional_documents_user_id_idx
   on public.professional_documents (user_id);
 
--- ----------------------------------------------------------------------------
--- 5. Updated-At Helper Trigger
--- ----------------------------------------------------------------------------
+-- 5
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -142,9 +127,7 @@ create trigger trg_fitter_profiles_updated_at
   for each row
   execute function public.set_updated_at();
 
--- ----------------------------------------------------------------------------
--- 6. Atomic Profile Creation Trigger on auth.users Insert
--- ----------------------------------------------------------------------------
+-- 6
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -248,9 +231,7 @@ create trigger on_auth_user_created
   for each row
   execute function public.handle_new_user();
 
--- ----------------------------------------------------------------------------
--- 7. RPCs (Pre-signup availability, login counter, role upgrade)
--- ----------------------------------------------------------------------------
+-- 7
 create or replace function public.check_registration_availability(
   p_username text,
   p_email text,
@@ -387,9 +368,7 @@ $$;
 
 grant execute on function public.upgrade_user_roles(text[]) to authenticated;
 
--- ----------------------------------------------------------------------------
--- 8. Row Level Security (RLS)
--- ----------------------------------------------------------------------------
+-- 8
 alter table public.profiles enable row level security;
 alter table public.user_roles enable row level security;
 alter table public.aspirant_profiles enable row level security;
@@ -489,9 +468,7 @@ create policy "Fitters can delete own documents"
   to authenticated
   using (auth.uid() = user_id);
 
--- ----------------------------------------------------------------------------
--- 8b. Table & Schema Grants (required alongside RLS in PostgreSQL/Supabase)
--- ----------------------------------------------------------------------------
+-- 8b
 grant usage on schema public to anon, authenticated;
 
 grant select, update on table public.profiles to authenticated;
@@ -501,9 +478,7 @@ grant select on table public.cyclist_profiles to authenticated;
 grant select, insert, update on table public.bicycle_fitter_profiles to authenticated;
 grant select, insert, delete on table public.professional_documents to authenticated;
 
--- ----------------------------------------------------------------------------
--- 9. Private Storage Bucket & Policies for Fitter Documents
--- ----------------------------------------------------------------------------
+-- 9
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('fitter-documents', 'fitter-documents', false, 10485760)
 on conflict (id) do nothing;

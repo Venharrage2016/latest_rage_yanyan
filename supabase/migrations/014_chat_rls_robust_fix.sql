@@ -1,9 +1,4 @@
-
--- ============================================================================
--- RideWise Chat System: Robust RLS Fix
--- ============================================================================
-
--- 1. Helper function
+-- 1
 CREATE OR REPLACE FUNCTION public.is_room_participant(
   p_room_id uuid,
   p_user_id uuid DEFAULT auth.uid()
@@ -22,7 +17,7 @@ AS $$
   );
 $$;
 
--- 2. Add user to room function
+-- 2
 CREATE OR REPLACE FUNCTION public.add_user_to_room(
   p_room_id uuid,
   p_user_id uuid
@@ -44,7 +39,7 @@ BEGIN
 END;
 $$;
 
--- 3. Remove existing policies created by this script
+-- 3
 DROP POLICY IF EXISTS "chat_rooms_select_policy" ON public.chat_rooms;
 DROP POLICY IF EXISTS "chat_rooms_insert_policy" ON public.chat_rooms;
 
@@ -64,7 +59,7 @@ DROP POLICY IF EXISTS "Users can view messages in their rooms" ON public.message
 DROP POLICY IF EXISTS "Users can send messages to their rooms" ON public.messages;
 DROP POLICY IF EXISTS "Users can update is_read in their rooms" ON public.messages;
 
--- 4. Chat Rooms Policies
+-- 4
 CREATE POLICY "chat_rooms_select_policy"
 ON public.chat_rooms
 FOR SELECT
@@ -77,7 +72,7 @@ FOR INSERT
 TO authenticated
 WITH CHECK (auth.uid() = created_by);
 
--- 5. Chat Participants Policies
+-- 5
 CREATE POLICY "chat_participants_select_policy"
 ON public.chat_participants
 FOR SELECT
@@ -93,7 +88,7 @@ WITH CHECK (
   OR public.is_room_participant(room_id)
 );
 
--- 6. Messages Policies
+-- 6
 CREATE POLICY "messages_select_policy"
 ON public.messages
 FOR SELECT
@@ -116,7 +111,7 @@ TO authenticated
 USING (public.is_room_participant(room_id))
 WITH CHECK (public.is_room_participant(room_id));
 
--- 7. Grants
+-- 7
 GRANT SELECT, INSERT, UPDATE
 ON public.chat_rooms TO authenticated;
 

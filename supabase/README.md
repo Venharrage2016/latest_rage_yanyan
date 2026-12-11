@@ -28,7 +28,7 @@ RideWise uses Supabase's default **clickable confirmation/reset web links** (`{{
 
 ## 3. Add Your Project URL & Publishable Key Locally
 1. Get your **Project URL** and **Publishable key** (`sb_publishable_...`) from **Project Settings -> API Keys**.
-2. Copy `.env.example.json` to `.env.json` in the project root (already gitignored):
+2. Copy `.env.example.json` to `../.env.json` in the project root (already gitignored):
    ```json
    {
      "SUPABASE_URL": "https://YOUR_PROJECT_REF.supabase.co",

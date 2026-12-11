@@ -1,7 +1,3 @@
--- ============================================================================
--- RideWise Chat System: Group Chat RPC
--- ============================================================================
-
 CREATE OR REPLACE FUNCTION public.create_group_chat(
     group_name TEXT,
     participant_ids UUID[]
@@ -15,7 +11,7 @@ DECLARE
     v_room_id UUID;
     v_my_id UUID := auth.uid();
     v_participant_id UUID;
-BEGIN
+begin
     IF v_my_id IS NULL THEN
         RAISE EXCEPTION 'Not authenticated';
     END IF;

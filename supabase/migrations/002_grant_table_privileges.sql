@@ -1,9 +1,3 @@
--- ============================================================================
--- RideWise Migration 002: Grant Table & Schema Privileges to authenticated
--- Run this in Supabase Dashboard -> SQL Editor if you already ran 001 before
--- table grants were added (fixes PostgREST 42501 permission denied errors).
--- ============================================================================
-
 grant usage on schema public to anon, authenticated;
 
 grant select, update on table public.profiles to authenticated;

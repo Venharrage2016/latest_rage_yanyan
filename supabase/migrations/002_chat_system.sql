@@ -1,10 +1,4 @@
--- ============================================================================
--- RideWise Chat System Schema (Messenger-style)
--- ============================================================================
-
--- ----------------------------------------------------------------------------
--- 1. Chat Rooms Table
--- ----------------------------------------------------------------------------
+-- 1
 create table if not exists public.chat_rooms (
   id uuid primary key default gen_random_uuid(),
   name text, -- Optional name for group chats
@@ -14,9 +8,7 @@ create table if not exists public.chat_rooms (
   created_by uuid references public.profiles(id)
 );
 
--- ----------------------------------------------------------------------------
--- 2. Chat Participants Table (Links users to rooms)
--- ----------------------------------------------------------------------------
+-- 2
 create table if not exists public.chat_participants (
   room_id uuid references public.chat_rooms(id) on delete cascade,
   user_id uuid references public.profiles(id) on delete cascade,
@@ -24,9 +16,7 @@ create table if not exists public.chat_participants (
   primary key (room_id, user_id)
 );
 
--- ----------------------------------------------------------------------------
--- 3. Messages Table
--- ----------------------------------------------------------------------------
+-- 3
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
   room_id uuid references public.chat_rooms(id) on delete cascade,
@@ -42,9 +32,7 @@ create index if not exists messages_room_id_idx on public.messages(room_id);
 create index if not exists messages_created_at_idx on public.messages(created_at);
 create index if not exists chat_participants_user_id_idx on public.chat_participants(user_id);
 
--- ----------------------------------------------------------------------------
--- 4. Automatically update last_message_at in chat_rooms
--- ----------------------------------------------------------------------------
+-- 4
 create or replace function public.update_room_last_message()
 returns trigger
 language plpgsql
@@ -63,9 +51,7 @@ create trigger trg_update_room_last_message
   for each row
   execute function public.update_room_last_message();
 
--- ----------------------------------------------------------------------------
--- 5. Row Level Security (RLS)
--- ----------------------------------------------------------------------------
+-- 5
 alter table public.chat_rooms enable row level security;
 alter table public.chat_participants enable row level security;
 alter table public.messages enable row level security;
@@ -125,9 +111,7 @@ create policy "Users can send messages to their rooms"
     )
   );
 
--- ----------------------------------------------------------------------------
--- 6. Helper: Discovery - Allow users to find other users
--- ----------------------------------------------------------------------------
+-- 6
 -- Update the existing profiles policy to allow searching
 drop policy if exists "Users can view all profiles for discovery" on public.profiles;
 create policy "Users can view all profiles for discovery"
@@ -135,9 +119,7 @@ create policy "Users can view all profiles for discovery"
   to authenticated
   using (true);
 
--- ----------------------------------------------------------------------------
--- 7. RPC: Find or Create a 1-on-1 Chat Room
--- ----------------------------------------------------------------------------
+-- 7
 create or replace function public.get_or_create_1on1_chat(other_user_id uuid)
 returns uuid
 language plpgsql
@@ -171,18 +153,14 @@ begin
 end;
 $$;
 
--- ----------------------------------------------------------------------------
--- 8. Table & Schema Grants
--- ----------------------------------------------------------------------------
+-- 8
 grant select, insert, update on table public.chat_rooms to authenticated;
 grant select, insert, delete on table public.chat_participants to authenticated;
 grant select, insert, update on table public.messages to authenticated;
 
 grant execute on function public.get_or_create_1on1_chat(uuid) to authenticated;
 
--- ----------------------------------------------------------------------------
--- 9. Realtime Setup
--- ----------------------------------------------------------------------------
+-- 9
 -- Add tables to the supabase_realtime publication to enable Postgres Changes
 begin;
   -- Remove if already exists to avoid errors during re-run
